@@ -130,7 +130,19 @@ $('#to-question').addEventListener('click', () => {
   go('question');
 });
 $('#back-to-setup').addEventListener('click', () => go('setup'));
-$('#back-to-question').addEventListener('click', () => go('question'));
+$('#back-to-question').addEventListener('click', () => {
+  // رجوع من الإجابة = سؤال جديد، عشان الكتابة ما تتراكمش
+  state.imageFile = null; state.image = null; state.imageThumb = null;
+  state.uploadBlob = null; state.text = '';
+  const ta = $('#question-text');
+  if(ta) ta.value = '';
+  const cc = $('#char-count'); if(cc) cc.textContent = '0';
+  const pi = $('#preview-img'); if(pi) pi.removeAttribute('src');
+  const pv = $('#preview'); if(pv) pv.hidden = true;
+  const pc = $('#photo-card'); if(pc) pc.hidden = false;
+  hideError(); syncSolve();
+  go('question');
+});
 
 /* ---------------- الصورة ---------------- */
 $('#btn-camera').addEventListener('click', () => $('#input-camera').click());
