@@ -5,7 +5,7 @@
 
 /* عنوان السيرفر — يتغيّر في مكان واحد بس */
 const API_BASE = 'https://fahman-api.onrender.com';
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.0.1';
 const HISTORY_KEY = 'fahman.history.v1';
 const HISTORY_MAX = 15;
 
