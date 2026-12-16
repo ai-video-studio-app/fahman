@@ -1,0 +1,21 @@
+{
+  "name": "فهمان — افهم الدرس وحلّ السؤال",
+  "short_name": "فهمان",
+  "description": "مساعد دراسي لطلبة الصف الخامس والسادس الابتدائي: صوّر السؤال أو اكتبه، وخُد شرح الدرس وفهم السؤال وخطوات الحل.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FAF6EC",
+  "theme_color": "#0C2C4A",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
