@@ -54,7 +54,7 @@ function renderSubjects(){
     return;
   }
   grid.classList.remove('is-locked');
-  hint.textContent = state.grade ? 'اختار المادة' : 'اختار الصف كمان';
+  hint.textContent = state.grade ? '٦ مواد متاحة' : 'اختار الصف كمان';
   SUBJECTS[state.system].forEach(s => {
     const b = document.createElement('button');
     b.className = 'subject';
