@@ -169,6 +169,11 @@
         </div>
       </div>
 
+      <div class="error-box" id="error-box" hidden>
+        <span class="error-box__icon" aria-hidden="true">!</span>
+        <p id="error-text"></p>
+      </div>
+
       <div class="examples" id="examples">
         <button class="example" data-example="٢/٣ + ١/٤ = كام؟">مثال رياضيات</button>
         <button class="example" data-example="ليه النبات محتاج ضوء الشمس؟">مثال علوم</button>
@@ -252,13 +257,15 @@
         <p class="card__body answer-text" id="p-answer" hidden></p>
       </div>
 
+      <p class="encourage" id="a-encourage"></p>
+
       <div class="actions">
         <button class="btn btn--soft" id="btn-simpler">اشرحلي أبسط</button>
         <button class="btn btn--soft" id="btn-practice">سؤال مشابه للتدريب</button>
         <button class="btn btn--primary" id="btn-new">سؤال جديد</button>
       </div>
 
-      <p class="demo-note">إجابة تجريبية جاهزة للمعاينة. الإجابات الحقيقية هتتولّد من سؤالك في المرحلة الجاية.</p>
+      <p class="demo-note">الإجابة دي اتولّدت من سؤالك بواسطة محرك فهمان (Gemini). لو لقيت حاجة غلط، جرّب تصوّر السؤال أوضح.</p>
       <div class="safe-gap"></div>
     </main>
   </section>
