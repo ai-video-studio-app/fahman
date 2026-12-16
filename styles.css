@@ -379,10 +379,10 @@ h1,h2,h3,p{margin:0}
 
 /* قوائم فهم السؤال */
 .uline{list-style:none;padding:0;margin:0}
-.uline li{position:relative;padding-inline-start:16px;margin-bottom:5px;font-size:13.5px}
+.uline li{margin-bottom:5px;font-size:13.5px}
 .uline li::before{
-  content:"";position:absolute;inset-inline-start:0;top:9px;
-  width:6px;height:6px;border-radius:50%;background:var(--teal);
+  content:"•";color:var(--teal);font-weight:900;
+  margin-inline-end:7px;font-size:15px;line-height:1;
 }
 .tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tag{
@@ -479,7 +479,7 @@ h1,h2,h3,p{margin:0}
 .example:active{transform:scale(.97)}
 
 /* اتجاه تلقائي للنصوص المختلطة (عربي / إنجليزي) */
-.card__body,.steps li,.uline li,.asked__text,.final__value,
+.card__body,.card__body p,.steps li,.uline li,.asked__text,.final__value,
 .hint-text,.answer-text,.example,.subject__name,.subject__sub{
   unicode-bidi: plaintext;
 }
