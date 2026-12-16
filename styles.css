@@ -531,7 +531,7 @@ h1,h2,h3,p{margin:0}
 .hitem__when{font-size:10.5px;color:var(--muted);font-weight:700}
 .hitem__q{
   display:block;margin-top:6px;font-size:14px;font-weight:800;color:var(--navy);
-  line-height:1.65;
+  line-height:1.65;unicode-bidi:plaintext;
 }
 .hitem__foot{
   display:flex;align-items:center;gap:10px;margin-top:10px;
