@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5" />
+<title>فهمان — افهم الدرس، افهم السؤال، وحلّ بنفسك</title>
+<meta name="description" content="فهمان: مساعد دراسي لطلبة الصف الخامس والسادس الابتدائي. صوّر السؤال أو اكتبه، وخُد شرح الدرس وفهم السؤال وخطوات الحل." />
+<meta name="theme-color" content="#0C2C4A" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="فهمان" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M19 18v3H6.5A2.5 2.5 0 0 1 4 18.5"/><path d="M8 7h7M8 10.5h5"/></symbol>
+    <symbol id="i-calculator" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3h5"/><path d="M10.5 3v5.2L5.6 17a2.4 2.4 0 0 0 2.1 3.5h8.6a2.4 2.4 0 0 0 2.1-3.5L13.5 8.2V3"/><path d="M7.6 14h8.8"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19.5h20"/></symbol>
+    <symbol id="i-abc" viewBox="0 0 24 24"><path d="M5 18.5 11 5l6 13.5"/><path d="M7.4 14.2h7.2"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17.5h6"/><path d="M10 20.5h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m14.5 5.5 4 4"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5a4.2 4.2 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7a2 2 0 0 0 1.6-.8l.6-.8A2 2 0 0 1 11 3.6h2a2 2 0 0 1 1.6.8l.6.8a2 2 0 0 0 1.6.8h1.7A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17.5 4.6-4.2 3.4 3 3-2.6 3.9 3.8"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.6 6.3"/><path d="M20 4.5V11h-6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l.9 12a1.8 1.8 0 0 0 1.8 1.6h5.6a1.8 1.8 0 0 0 1.8-1.6l.9-12"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5 13.8 9 19.5 10.8 13.8 12.6 12 18.2 10.2 12.6 4.5 10.8 10.2 9z"/><path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  </defs>
+</svg>
+<div class="app" id="app">
+
+  <!-- ============ الشاشة ١: اختيار الصف والنظام والمادة ============ -->
+  <section class="screen is-active" id="screen-setup" data-screen="setup">
+    <header class="hero">
+      <div class="hero__glow"></div>
+      <div class="brand">
+        <img class="brand__logo" src="icons/emblem.png" alt="لوجو فهمان" />
+        <div class="brand__text">
+          <h1 class="brand__name">فهمان</h1>
+          <p class="brand__latin">FAHMAN</p>
+        </div>
+      </div>
+      <p class="hero__tagline">افهم الدرس، افهم السؤال، وحلّ بنفسك</p>
+      <div class="hero__chips">
+        <span class="pill pill--ghost">الصف الخامس والسادس</span>
+        <span class="pill pill--ghost">عربي · تجريبي لغات</span>
+      </div>
+    </header>
+
+    <main class="sheet">
+      <div class="block">
+        <div class="block__head">
+          <span class="step-dot">١</span>
+          <h2 class="block__title">اختار صفّك</h2>
+        </div>
+        <div class="grade-grid" id="grade-grid" role="radiogroup" aria-label="اختيار الصف">
+          <button class="grade-card" data-grade="5" role="radio" aria-checked="false">
+            <span class="grade-card__num">٥</span>
+            <span class="grade-card__label">الصف الخامس الابتدائي</span>
+            <span class="grade-card__tick" aria-hidden="true">✓</span>
+          </button>
+          <button class="grade-card" data-grade="6" role="radio" aria-checked="false">
+            <span class="grade-card__num">٦</span>
+            <span class="grade-card__label">الصف السادس الابتدائي</span>
+            <span class="grade-card__tick" aria-hidden="true">✓</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block__head">
+          <span class="step-dot">٢</span>
+          <h2 class="block__title">اختار نظام الدراسة</h2>
+        </div>
+        <div class="segmented" id="system-seg" role="radiogroup" aria-label="اختيار النظام">
+          <button class="segmented__btn" data-system="ar" role="radio" aria-checked="false">
+            <span class="segmented__title">عربي</span>
+            <span class="segmented__sub">المنهج بالعربي</span>
+          </button>
+          <button class="segmented__btn" data-system="lang" role="radio" aria-checked="false">
+            <span class="segmented__title">تجريبي لغات</span>
+            <span class="segmented__sub">Math · Science · English</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block__head">
+          <span class="step-dot">٣</span>
+          <h2 class="block__title">اختار المادة</h2>
+          <span class="block__hint" id="subject-hint">اختار الصف والنظام الأول</span>
+        </div>
+        <div class="subject-grid is-locked" id="subject-grid" role="radiogroup" aria-label="اختيار المادة"></div>
+      </div>
+
+      <div class="safe-gap"></div>
+    </main>
+
+    <div class="dock">
+      <button class="btn btn--primary btn--wide" id="to-question" disabled>
+        <span>التالي: اكتب سؤالك</span>
+        <span class="btn__arrow" aria-hidden="true">←</span>
+      </button>
+      <p class="dock__note">جاهز للإجابة في أي مادة، من صورة أو من نص.</p>
+    </div>
+  </section>
+
+  <!-- ============ الشاشة ٢: إدخال السؤال ============ -->
+  <section class="screen" id="screen-question" data-screen="question">
+    <header class="subbar">
+      <button class="icon-btn" id="back-to-setup" aria-label="رجوع">→</button>
+      <div class="subbar__text">
+        <h2 class="subbar__title">سؤالك إيه؟</h2>
+        <div class="crumbs" id="crumbs"></div>
+      </div>
+    </header>
+
+    <main class="sheet sheet--question">
+      <div class="photo-card" id="photo-card">
+        <div class="photo-card__art" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7a2 2 0 0 0 1.6-.8l.6-.8A2 2 0 0 1 11 3.6h2a2 2 0 0 1 1.6.8l.6.8a2 2 0 0 0 1.6.8h1.7A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/>
+            <circle cx="12" cy="13" r="3.6"/>
+          </svg>
+        </div>
+        <h3 class="photo-card__title">صوّر السؤال</h3>
+        <p class="photo-card__sub">خلّي الورقة واضحة وفي نور كويس، وصوّر السؤال بس</p>
+        <div class="photo-card__actions">
+          <button class="btn btn--gold" id="btn-camera">
+            <svg class="ic"><use href="#i-camera"/></svg> افتح الكاميرا
+          </button>
+          <button class="btn btn--ghost" id="btn-gallery">
+            <svg class="ic"><use href="#i-image"/></svg> من الاستوديو
+          </button>
+        </div>
+        <input type="file" id="input-camera" accept="image/*" capture="environment" hidden />
+        <input type="file" id="input-gallery" accept="image/*" hidden />
+      </div>
+
+      <div class="preview" id="preview" hidden>
+        <img id="preview-img" alt="صورة السؤال" />
+        <div class="preview__bar">
+          <button class="chip-btn" id="btn-replace"><svg class="ic ic--sm"><use href="#i-refresh"/></svg> غيّر الصورة</button>
+          <button class="chip-btn chip-btn--danger" id="btn-remove"><svg class="ic ic--sm"><use href="#i-trash"/></svg> احذف</button>
+        </div>
+      </div>
+
+      <div class="or"><span>أو اكتب السؤال</span></div>
+
+      <div class="write-card">
+        <textarea id="question-text" rows="4" placeholder="مثال: ٢/٣ + ١/٤ = كام؟ واشرحلي الخطوات."></textarea>
+        <div class="write-card__foot">
+          <span class="write-card__hint">اكتب السؤال زي ما هو في الكتاب</span>
+          <span class="counter" id="char-count">0</span>
+        </div>
+      </div>
+
+      <div class="examples" id="examples">
+        <button class="example" data-example="٢/٣ + ١/٤ = كام؟">مثال رياضيات</button>
+        <button class="example" data-example="ليه النبات محتاج ضوء الشمس؟">مثال علوم</button>
+        <button class="example" data-example="أعرب كلمة التلميذ في: يقرأ التلميذ الدرس.">مثال عربي</button>
+      </div>
+
+      <div class="safe-gap"></div>
+    </main>
+
+    <div class="dock">
+      <button class="btn btn--primary btn--wide" id="btn-solve" disabled>
+        <span>اشرح وحلّ السؤال</span>
+        <svg class="ic"><use href="#i-sparkle"/></svg>
+      </button>
+      <p class="dock__note" id="solve-note">صوّر السؤال أو اكتبه الأول</p>
+    </div>
+  </section>
+
+  <!-- ============ الشاشة ٣: الإجابة ============ -->
+  <section class="screen" id="screen-answer" data-screen="answer">
+    <header class="subbar subbar--answer">
+      <button class="icon-btn" id="back-to-question" aria-label="رجوع">→</button>
+      <div class="subbar__text">
+        <h2 class="subbar__title">الإجابة</h2>
+        <div class="crumbs" id="crumbs-answer"></div>
+      </div>
+      <span class="badge-demo">تجريبي</span>
+    </header>
+
+    <main class="sheet sheet--answer" id="answer-sheet">
+      <div class="asked">
+        <span class="asked__label">سؤالك</span>
+        <p class="asked__text" id="asked-text"></p>
+        <img class="asked__thumb" id="asked-thumb" alt="" hidden />
+      </div>
+
+      <article class="card card--idea" data-card="1">
+        <div class="card__head">
+          <span class="card__icon"><svg class="ic"><use href="#i-bulb"/></svg></span>
+          <h3 class="card__title">فكرة الدرس</h3>
+        </div>
+        <p class="card__body" id="a-idea"></p>
+      </article>
+
+      <article class="card card--understand" data-card="2">
+        <div class="card__head">
+          <span class="card__icon"><svg class="ic"><use href="#i-search"/></svg></span>
+          <h3 class="card__title">فهم السؤال</h3>
+        </div>
+        <div class="card__body" id="a-understand"></div>
+      </article>
+
+      <article class="card card--steps" data-card="3">
+        <div class="card__head">
+          <span class="card__icon"><svg class="ic"><use href="#i-pencil"/></svg></span>
+          <h3 class="card__title">خطوات الحل</h3>
+        </div>
+        <ol class="steps" id="a-steps"></ol>
+        <div class="final">
+          <span class="final__label">الإجابة النهائية</span>
+          <p class="final__value" id="a-final"></p>
+        </div>
+      </article>
+
+      <div class="extra" id="extra-simple" hidden>
+        <div class="card__head">
+          <span class="card__icon"><svg class="ic"><use href="#i-smile"/></svg></span>
+          <h3 class="card__title">شرح أبسط</h3>
+        </div>
+        <p class="card__body" id="a-simpler"></p>
+      </div>
+
+      <div class="extra" id="extra-practice" hidden>
+        <div class="card__head">
+          <span class="card__icon"><svg class="ic"><use href="#i-target"/></svg></span>
+          <h3 class="card__title">سؤال للتدريب</h3>
+        </div>
+        <p class="card__body" id="p-q"></p>
+        <button class="chip-btn chip-btn--hint" id="btn-hint">أظهر التلميح</button>
+        <p class="card__body hint-text" id="p-hint" hidden></p>
+        <p class="card__body answer-text" id="p-answer" hidden></p>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn--soft" id="btn-simpler">اشرحلي أبسط</button>
+        <button class="btn btn--soft" id="btn-practice">سؤال مشابه للتدريب</button>
+        <button class="btn btn--primary" id="btn-new">سؤال جديد</button>
+      </div>
+
+      <p class="demo-note">إجابة تجريبية جاهزة للمعاينة. الإجابات الحقيقية هتتولّد من سؤالك في المرحلة الجاية.</p>
+      <div class="safe-gap"></div>
+    </main>
+  </section>
+
+  <!-- ============ شاشة التحميل ============ -->
+  <div class="loader" id="loader" hidden>
+    <div class="loader__inner">
+      <img class="loader__logo" src="icons/emblem.png" alt="" />
+      <p class="loader__title">بفهم سؤالك…</p>
+      <ul class="loader__steps">
+        <li data-lstep="0">بقرأ الصورة والكلام</li>
+        <li data-lstep="1">بحدّد المطلوب والمعطيات</li>
+        <li data-lstep="2">بجهّز الشرح والخطوات</li>
+      </ul>
+      <div class="loader__bar"><span></span></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
