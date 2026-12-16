@@ -220,6 +220,10 @@ function showLoader(title){
     bar.style.width = (24 + i*26) + '%';
   }, t));
   setTimeout(() => { bar.style.width = '88%'; }, 5200);
+  setTimeout(() => {
+    const t = $('.loader__title');
+    if(t) t.textContent = 'المحرك بيصحّي… ثانية واحدة';
+  }, 6500);
 }
 function hideLoader(){
   loaderTimers.forEach(clearTimeout);
@@ -420,6 +424,13 @@ $('#btn-new').addEventListener('click', () => {
     if(m){ state.answer = fromMock(m); renderAnswer(state.answer); go('answer'); }
   }
 })();
+
+/* ---------------- تصحية المحرك (الخطة المجانية بتنام) ---------------- */
+function warmUp(){
+  try{ fetch(API_BASE + '/api/health', {cache:'no-store'}).catch(()=>{}); }catch(e){}
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(warmUp, 400));
+$('#to-question').addEventListener('click', warmUp);
 
 /* ---------------- PWA ---------------- */
 if('serviceWorker' in navigator){
