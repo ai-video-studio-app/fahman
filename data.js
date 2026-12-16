@@ -283,3 +283,16 @@ function getMock(system, subject, grade){
   const firstKey = Object.keys(node)[0];
   return node[firstKey];
 }
+
+
+/* تحويل الإجابة التجريبية لشكل رد السيرفر */
+function fromMock(m){
+  return {
+    lesson_idea: m.idea,
+    question_breakdown: { required: m.required, given: m.given, keywords: m.keywords },
+    solution_steps: m.steps.map(s => ({ title: s.t, detail: s.d })),
+    final_answer: m.final,
+    encouragement: '',
+    practice_question: { question: m.practice.q, hint: m.practice.hint, answer: m.practice.answer }
+  };
+}
