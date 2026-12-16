@@ -1,15 +1,21 @@
 /* ============================================================
    فهمان — منطق الواجهة
+   المرحلة ٢: الإجابات بتيجي من سيرفر FastAPI + Gemini
    ============================================================ */
+
+/* عنوان السيرفر — يتغيّر في مكان واحد بس */
+const API_BASE = 'https://fahman-api.onrender.com';
 
 const state = {
   grade: null,
   system: null,
   subject: null,
-  image: null,        // dataURL
+  imageFile: null,     // ملف الصورة الأصلي (بيتبعت للسيرفر)
+  image: null,         // dataURL للمعاينة
   text: '',
-  mock: null,
-  screen: 'setup'
+  answer: null,        // آخر إجابة من السيرفر
+  screen: 'setup',
+  busy: false
 };
 
 const $  = (s, r=document) => r.querySelector(s);
@@ -105,12 +111,16 @@ function subjectMeta(){
   return SUBJECTS[state.system].find(s => s.id === state.subject) || null;
 }
 
-$('#to-question').addEventListener('click', () => {
+function crumbsHTML(){
   const meta = subjectMeta();
-  $('#crumbs').innerHTML = `
-    <span>${GRADE_NAME[state.grade]}</span>
+  return `<span>${GRADE_NAME[state.grade]}</span>
     <span>${SYSTEM_NAME[state.system]}</span>
     <span>${meta ? meta.name : ''}</span>`;
+}
+
+$('#to-question').addEventListener('click', () => {
+  $('#crumbs').innerHTML = crumbsHTML();
+  hideError();
   go('question');
 });
 $('#back-to-setup').addEventListener('click', () => go('setup'));
@@ -125,12 +135,14 @@ $('#btn-replace').addEventListener('click', () => $('#input-gallery').click());
   $(sel).addEventListener('change', ev => {
     const f = ev.target.files && ev.target.files[0];
     if(!f) return;
+    state.imageFile = f;
     const reader = new FileReader();
     reader.onload = () => {
       state.image = reader.result;
       $('#preview-img').src = state.image;
       $('#preview').hidden = false;
       $('#photo-card').hidden = true;
+      hideError();
       syncSolve();
     };
     reader.readAsDataURL(f);
@@ -140,6 +152,7 @@ $('#btn-replace').addEventListener('click', () => $('#input-gallery').click());
 
 $('#btn-remove').addEventListener('click', () => {
   state.image = null;
+  state.imageFile = null;
   $('#preview-img').removeAttribute('src');
   $('#preview').hidden = true;
   $('#photo-card').hidden = false;
@@ -150,12 +163,13 @@ $('#btn-remove').addEventListener('click', () => {
 $('#question-text').addEventListener('input', e => {
   state.text = e.target.value.trim();
   $('#char-count').textContent = e.target.value.length;
+  hideError();
   syncSolve();
 });
 
 function syncSolve(){
-  const ready = !!(state.image || state.text);
-  $('#btn-solve').disabled = !ready;
+  const ready = !!(state.imageFile || state.text);
+  $('#btn-solve').disabled = !ready || state.busy;
   $('#solve-note').textContent = ready
     ? 'هنجهزلك الشرح في ثواني.'
     : 'صوّر السؤال أو اكتبه الأول';
@@ -171,88 +185,143 @@ if(exWrap){
     ta.value = b.dataset.example;
     state.text = b.dataset.example;
     $('#char-count').textContent = ta.value.length;
+    hideError();
     syncSolve();
     ta.focus();
   });
 }
 
-/* ---------------- الحل ---------------- */
-$('#btn-solve').addEventListener('click', () => {
-  state.mock = getMock(state.system, state.subject, state.grade);
-  runLoader();
-});
+/* ---------------- الأخطاء ---------------- */
+function showError(msg){
+  const box = $('#error-box');
+  if(!box) return;
+  $('#error-text').textContent = msg;
+  box.hidden = false;
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function hideError(){
+  const box = $('#error-box');
+  if(box) box.hidden = true;
+}
 
-function runLoader(){
+/* ---------------- التحميل ---------------- */
+let loaderTimers = [];
+function showLoader(title){
   const loader = $('#loader');
+  $('.loader__title').textContent = title || 'بفهم سؤالك…';
   loader.hidden = false;
   const steps = $$('.loader__steps li');
   const bar = $('.loader__bar span');
   steps.forEach(s => s.classList.remove('is-on'));
   bar.style.width = '6%';
-
-  const timings = [0, 620, 1250];
-  timings.forEach((t,i) => setTimeout(() => {
+  loaderTimers.forEach(clearTimeout);
+  loaderTimers = [0, 900, 2400].map((t,i) => setTimeout(() => {
     steps.forEach((s,idx) => s.classList.toggle('is-on', idx === i));
-    bar.style.width = (22 + i*30) + '%';
+    bar.style.width = (24 + i*26) + '%';
   }, t));
-
-  setTimeout(() => {
-    bar.style.width = '100%';
-    setTimeout(() => {
-      loader.hidden = true;
-      renderAnswer();
-      go('answer');
-    }, 320);
-  }, 1900);
+  setTimeout(() => { bar.style.width = '88%'; }, 5200);
+}
+function hideLoader(){
+  loaderTimers.forEach(clearTimeout);
+  $('#loader').hidden = true;
 }
 
+/* ---------------- الاتصال بالسيرفر ---------------- */
+async function requestAnswer(mode){
+  const fd = new FormData();
+  if(state.imageFile) fd.append('image', state.imageFile);
+  if(state.text) fd.append('question_text', state.text);
+  fd.append('grade', state.grade);
+  fd.append('track', state.system);
+  fd.append('subject', state.subject);
+  fd.append('mode', mode || 'normal');
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 80000);
+  let res;
+  try{
+    res = await fetch(API_BASE + '/api/solve', {method:'POST', body:fd, signal:ctrl.signal});
+  }catch(err){
+    clearTimeout(timer);
+    throw new Error('مش قادر أوصل للسيرفر. اتأكد إن النت شغال وجرّب تاني.');
+  }
+  clearTimeout(timer);
+
+  if(!res.ok){
+    let msg = 'حصلت مشكلة في السيرفر. جرّب تاني بعد شوية.';
+    try{
+      const j = await res.json();
+      if(j.error) msg = j.error;
+      else if(j.detail) msg = typeof j.detail === 'string' ? j.detail : msg;
+    }catch(e){}
+    throw new Error(msg);
+  }
+  return await res.json();
+}
+
+/* ---------------- الحل ---------------- */
+$('#btn-solve').addEventListener('click', async () => {
+  if(state.busy) return;
+  state.busy = true;
+  syncSolve();
+  hideError();
+  showLoader('بفهم سؤالك…');
+  try{
+    const data = await requestAnswer('normal');
+    state.answer = data;
+    hideLoader();
+    renderAnswer(data);
+    go('answer');
+  }catch(err){
+    hideLoader();
+    showError(err.message || 'حصلت مشكلة. جرّب تاني.');
+  }finally{
+    state.busy = false;
+    syncSolve();
+  }
+});
+
 /* ---------------- عرض الإجابة ---------------- */
-function renderAnswer(){
-  const m = state.mock;
-  const meta = subjectMeta();
-  if(!m){ return; }
+function renderAnswer(d){
+  $('#crumbs-answer').innerHTML = crumbsHTML();
 
-  $('#crumbs-answer').innerHTML = `
-    <span>${GRADE_NAME[state.grade]}</span>
-    <span>${SYSTEM_NAME[state.system]}</span>
-    <span>${meta ? meta.name : ''}</span>`;
-
-  // السؤال
-  const askedText = state.text || m.q;
-  $('#asked-text').textContent = askedText;
+  const askedText = state.text || (d.question_text || '');
+  $('#asked-text').textContent = askedText || 'السؤال المصوّر';
   const thumb = $('#asked-thumb');
   if(state.image){ thumb.src = state.image; thumb.hidden = false; }
   else { thumb.removeAttribute('src'); thumb.hidden = true; }
 
-  // فكرة الدرس
-  $('#a-idea').innerHTML = m.idea;
+  $('#a-idea').innerHTML = d.lesson_idea || '';
 
-  // فهم السؤال
+  const b = d.question_breakdown || {};
   $('#a-understand').innerHTML = `
-    <div class="mini-label">المطلوب</div>
-    <p>${m.required}</p>
-    <div class="mini-label">المعطيات</div>
-    <ul class="uline">${m.given.map(g => `<li>${g}</li>`).join('')}</ul>
-    <div class="tag-row">${m.keywords.map(k => `<span class="tag">${k}</span>`).join('')}</div>`;
+    ${b.required ? `<div class="mini-label">المطلوب</div><p>${b.required}</p>` : ''}
+    ${(b.given && b.given.length) ? `<div class="mini-label">المعطيات</div>
+      <ul class="uline">${b.given.map(g => `<li>${g}</li>`).join('')}</ul>` : ''}
+    ${(b.keywords && b.keywords.length) ? `<div class="tag-row">${b.keywords.map(k => `<span class="tag">${k}</span>`).join('')}</div>` : ''}`;
 
-  // الخطوات
-  $('#a-steps').innerHTML = m.steps
-    .map(s => `<li><b>${s.t}:</b> ${s.d}</li>`).join('');
-  $('#a-final').innerHTML = m.final;
+  $('#a-steps').innerHTML = (d.solution_steps || [])
+    .map(s => `<li><b>${s.title}:</b> ${s.detail}</li>`).join('');
+  $('#a-final').innerHTML = d.final_answer || '';
 
-  // الإضافات
-  $('#a-simpler').innerHTML = m.simpler;
+  const enc = $('#a-encourage');
+  if(enc) enc.textContent = d.encouragement || '';
+
+  // تنظيف الإضافات
   $('#extra-simple').hidden = true;
-
-  $('#p-q').textContent = m.practice.q;
-  $('#p-hint').textContent = m.practice.hint;
-  $('#p-answer').textContent = 'الإجابة: ' + m.practice.answer;
-  $('#p-hint').hidden = true;
-  $('#p-answer').hidden = true;
-  $('#btn-hint').hidden = false;
   $('#extra-practice').hidden = true;
 
-  // إعادة تشغيل الأنيميشن
+  const pq = d.practice_question || null;
+  if(pq && pq.question){
+    $('#p-q').textContent = pq.question;
+    $('#p-hint').textContent = pq.hint || '';
+    $('#p-answer').textContent = pq.answer ? 'الإجابة: ' + pq.answer : '';
+    $('#p-hint').hidden = true;
+    $('#p-answer').hidden = true;
+    $('#btn-hint').hidden = false;
+    $('#extra-practice').hidden = true;
+  }
+
   $$('.card, .extra').forEach(c => {
     c.style.animation = 'none';
     void c.offsetWidth;
@@ -261,16 +330,46 @@ function renderAnswer(){
 }
 
 /* ---------------- أزرار الإجابة ---------------- */
-$('#btn-simpler').addEventListener('click', () => {
+$('#btn-simpler').addEventListener('click', async () => {
   const box = $('#extra-simple');
-  box.hidden = false;
-  box.scrollIntoView({behavior:'smooth', block:'center'});
+  if(!box.hidden){ box.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  showLoader('بجهّز شرح أبسط…');
+  try{
+    const d = await requestAnswer('simpler');
+    $('#a-simpler').innerHTML = `
+      <p>${d.lesson_idea || ''}</p>
+      ${(d.solution_steps || []).length ? `<ol class="steps">${d.solution_steps
+        .map(s => `<li><b>${s.title}:</b> ${s.detail}</li>`).join('')}</ol>` : ''}
+      ${d.final_answer ? `<p class="answer-text">الإجابة: ${d.final_answer}</p>` : ''}`;
+    hideLoader();
+    box.hidden = false;
+    box.scrollIntoView({behavior:'smooth', block:'center'});
+  }catch(err){
+    hideLoader();
+    showError(err.message || 'حصلت مشكلة. جرّب تاني.');
+  }
 });
 
-$('#btn-practice').addEventListener('click', () => {
+$('#btn-practice').addEventListener('click', async () => {
   const box = $('#extra-practice');
-  box.hidden = false;
-  box.scrollIntoView({behavior:'smooth', block:'center'});
+  if(!box.hidden){ box.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  showLoader('بجهّز سؤال للتدريب…');
+  try{
+    const d = await requestAnswer('similar_question');
+    const pq = d.practice_question || {};
+    $('#p-q').textContent = pq.question || d.final_answer || '';
+    $('#p-hint').textContent = pq.hint || '';
+    $('#p-answer').textContent = pq.answer ? 'الإجابة: ' + pq.answer : '';
+    $('#p-hint').hidden = true;
+    $('#p-answer').hidden = true;
+    $('#btn-hint').hidden = false;
+    hideLoader();
+    box.hidden = false;
+    box.scrollIntoView({behavior:'smooth', block:'center'});
+  }catch(err){
+    hideLoader();
+    showError(err.message || 'حصلت مشكلة. جرّب تاني.');
+  }
 });
 
 $('#btn-hint').addEventListener('click', () => {
@@ -280,6 +379,7 @@ $('#btn-hint').addEventListener('click', () => {
 });
 
 $('#btn-new').addEventListener('click', () => {
+  state.imageFile = null;
   state.image = null;
   state.text = '';
   $('#question-text').value = '';
@@ -291,7 +391,7 @@ $('#btn-new').addEventListener('click', () => {
   go('question');
 });
 
-/* ---------------- رابط مباشر للمعاينة (لقطات الشاشة) ---------------- */
+/* ---------------- روابط معاينة (وضع تجريبي بدون سيرفر) ---------------- */
 (function deepLink(){
   const p = new URLSearchParams(location.search);
   const demo = p.get('demo');
@@ -304,26 +404,20 @@ $('#btn-new').addEventListener('click', () => {
   renderSubjects();
   $$('.subject').forEach(b => b.classList.toggle('is-selected', b.dataset.subject === state.subject));
   syncSetup();
-
-  const meta = subjectMeta();
-  $('#crumbs').innerHTML = `<span>${GRADE_NAME[state.grade]}</span><span>${SYSTEM_NAME[state.system]}</span><span>${meta.name}</span>`;
-  $('#crumbs-answer').innerHTML = $('#crumbs').innerHTML;
+  $('#crumbs').innerHTML = crumbsHTML();
 
   if(demo === 'question'){
     const q = p.get('q');
     if(q){
       state.text = q;
-      const ta = $('#question-text');
-      ta.value = q;
+      $('#question-text').value = q;
       $('#char-count').textContent = q.length;
       syncSolve();
     }
     go('question');
   } else if(demo === 'answer'){
-    state.text = p.get('q') || '';
-    state.mock = getMock(state.system, state.subject, state.grade);
-    renderAnswer();
-    go('answer');
+    const m = getMock(state.system, state.subject, state.grade);
+    if(m){ state.answer = fromMock(m); renderAnswer(state.answer); go('answer'); }
   }
 })();
 
