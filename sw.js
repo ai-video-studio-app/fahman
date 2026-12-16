@@ -1,5 +1,5 @@
 /* فهمان — service worker (offline shell) */
-const CACHE = 'fahman-v2';
+const CACHE = 'fahman-v3';
 const ASSETS = [
   './',
   './index.html',
