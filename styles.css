@@ -382,7 +382,7 @@ h1,h2,h3,p{margin:0}
 .uline li{margin-bottom:5px;font-size:13.5px}
 .uline li::before{
   content:"•";color:var(--teal);font-weight:900;
-  margin-inline-end:7px;font-size:15px;line-height:1;
+  margin:0 7px;font-size:15px;line-height:1;
 }
 .tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tag{
