@@ -59,6 +59,11 @@
         <span class="pill pill--ghost">الصف الخامس والسادس</span>
         <span class="pill pill--ghost">عربي · تجريبي لغات</span>
       </div>
+      <button class="hist-btn" id="open-history">
+        <svg class="ic"><use href="#i-book"/></svg>
+        <span>سجل أسئلتي</span>
+        <span class="hist-btn__count" id="history-count">٠</span>
+      </button>
     </header>
 
     <main class="sheet">
@@ -107,6 +112,7 @@
         <div class="subject-grid is-locked" id="subject-grid" role="radiogroup" aria-label="اختيار المادة"></div>
       </div>
 
+      <p class="app-version" id="app-version"></p>
       <div class="safe-gap"></div>
     </main>
 
@@ -266,6 +272,22 @@
       </div>
 
       <p class="demo-note">الإجابة دي اتولّدت من سؤالك بواسطة محرك فهمان (Gemini). لو لقيت حاجة غلط، جرّب تصوّر السؤال أوضح.</p>
+      <div class="safe-gap"></div>
+    </main>
+  </section>
+
+  <!-- ============ شاشة سجل الأسئلة ============ -->
+  <section class="screen" id="screen-history" data-screen="history">
+    <header class="subbar">
+      <button class="icon-btn" id="back-from-history" aria-label="رجوع">→</button>
+      <div class="subbar__text">
+        <h2 class="subbar__title">سجل أسئلتي</h2>
+        <div class="crumbs"><span>آخر ١٥ سؤال محفوظ على جهازك</span></div>
+      </div>
+      <button class="chip-btn chip-btn--danger" id="clear-history">امسح الكل</button>
+    </header>
+    <main class="sheet">
+      <div class="hlist" id="history-list"></div>
       <div class="safe-gap"></div>
     </main>
   </section>
