@@ -315,16 +315,31 @@ async function requestAnswer(mode){
   fd.append('subject', state.subject);
   fd.append('mode', mode || 'normal');
 
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 80000);
-  let res;
-  try{
-    res = await fetch(API_BASE + '/api/solve', {method:'POST', body:fd, signal:ctrl.signal});
-  }catch(err){
-    clearTimeout(timer);
-    throw new Error('مش قادر أوصل للسيرفر. اتأكد إن النت شغال وجرّب تاني.');
+  let res = null, lastErr = null;
+  // ٣ محاولات: لو السيرفر لسه بيصحى بيرجّع 502/503 أو بيرفض الاتصال
+  for(let attempt = 0; attempt < 3; attempt++){
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 80000);
+    try{
+      const r = await fetch(API_BASE + '/api/solve', {method:'POST', body:fd, signal:ctrl.signal});
+      clearTimeout(timer);
+      if([502,503,504].includes(r.status) && attempt < 2){
+        lastErr = r;
+        await new Promise(x => setTimeout(x, 2500));
+        continue;
+      }
+      res = r;
+      break;
+    }catch(err){
+      clearTimeout(timer);
+      lastErr = err;
+      if(attempt < 2){ await new Promise(x => setTimeout(x, 2500)); continue; }
+      throw new Error('مش قادر أوصل للسيرفر. اتأكد إن النت شغال وجرّب تاني.');
+    }
   }
-  clearTimeout(timer);
+  if(!res){
+    throw new Error('فهمان لسه بيصحى. استنى ثانية وجرّب تاني.');
+  }
 
   if(!res.ok){
     let msg = 'حصلت مشكلة في السيرفر. جرّب تاني بعد شوية.';
