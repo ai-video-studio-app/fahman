@@ -5,6 +5,9 @@
 
 /* عنوان السيرفر — يتغيّر في مكان واحد بس */
 const API_BASE = 'https://fahman-api.onrender.com';
+const APP_VERSION = '3.0.0';
+const HISTORY_KEY = 'fahman.history.v1';
+const HISTORY_MAX = 15;
 
 const state = {
   grade: null,
@@ -26,6 +29,7 @@ $('#grade-grid').addEventListener('click', e => {
   const btn = e.target.closest('.grade-card');
   if(!btn) return;
   state.grade = btn.dataset.grade;
+  warmUp();
   $$('.grade-card').forEach(b => {
     const on = b === btn;
     b.classList.toggle('is-selected', on);
@@ -39,6 +43,7 @@ $('#system-seg').addEventListener('click', e => {
   const btn = e.target.closest('.segmented__btn');
   if(!btn) return;
   state.system = btn.dataset.system;
+  warmUp();
   $$('.segmented__btn').forEach(b => {
     const on = b === btn;
     b.classList.toggle('is-selected', on);
@@ -81,6 +86,7 @@ $('#subject-grid').addEventListener('click', e => {
   const btn = e.target.closest('.subject');
   if(!btn) return;
   state.subject = btn.dataset.subject;
+  warmUp();
   $$('.subject').forEach(b => {
     const on = b === btn;
     b.classList.toggle('is-selected', on);
@@ -136,6 +142,11 @@ $('#btn-replace').addEventListener('click', () => $('#input-gallery').click());
     const f = ev.target.files && ev.target.files[0];
     if(!f) return;
     state.imageFile = f;
+    state.uploadBlob = null;
+    state.imageThumb = null;
+    // ضغط في الخلفية قبل الرفع
+    compressImage(f, 1280, 0.8).then(b => { state.uploadBlob = b; });
+    thumbFromFile(f, 260).then(t => { state.imageThumb = t; });
     const reader = new FileReader();
     reader.onload = () => {
       state.image = reader.result;
@@ -158,6 +169,54 @@ $('#btn-remove').addEventListener('click', () => {
   $('#photo-card').hidden = false;
   syncSolve();
 });
+
+/* ---------------- ضغط الصور في المتصفح ---------------- */
+function compressImage(file, maxSide, quality){
+  maxSide = maxSide || 1280; quality = quality || 0.8;
+  return new Promise(resolve => {
+    let url;
+    try{ url = URL.createObjectURL(file); }catch(e){ return resolve(file); }
+    const img = new Image();
+    img.onload = () => {
+      try{
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        c.toBlob(b => {
+          URL.revokeObjectURL(url);
+          resolve(b || file);
+        }, 'image/jpeg', quality);
+      }catch(e){ URL.revokeObjectURL(url); resolve(file); }
+    };
+    // صور HEIC اللي المتصفح مش قادر يفتحها: بنبعت الأصل والسيرفر بيتصرف
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
+function thumbFromFile(file, side){
+  side = side || 260;
+  return new Promise(resolve => {
+    let url;
+    try{ url = URL.createObjectURL(file); }catch(e){ return resolve(null); }
+    const img = new Image();
+    img.onload = () => {
+      try{
+        const scale = Math.min(1, side / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        const d = c.toDataURL('image/jpeg', 0.6);
+        URL.revokeObjectURL(url); resolve(d);
+      }catch(e){ URL.revokeObjectURL(url); resolve(null); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
 
 /* ---------------- النص ---------------- */
 $('#question-text').addEventListener('input', e => {
@@ -222,8 +281,8 @@ function showLoader(title){
   setTimeout(() => { bar.style.width = '88%'; }, 5200);
   setTimeout(() => {
     const t = $('.loader__title');
-    if(t) t.textContent = 'المحرك بيصحّي… ثانية واحدة';
-  }, 6500);
+    if(t) t.textContent = 'فهمان يجهّز السبورة… لحظات وتظهر الإجابة';
+  }, 6000);
 }
 function hideLoader(){
   loaderTimers.forEach(clearTimeout);
@@ -233,7 +292,11 @@ function hideLoader(){
 /* ---------------- الاتصال بالسيرفر ---------------- */
 async function requestAnswer(mode){
   const fd = new FormData();
-  if(state.imageFile) fd.append('image', state.imageFile);
+  if(state.imageFile){
+    const blob = state.uploadBlob || state.imageFile;
+    const name = (state.imageFile.name || 'question.jpg').replace(/\.[^.]+$/, '') + '.jpg';
+    fd.append('image', blob, name);
+  }
   if(state.text) fd.append('question_text', state.text);
   fd.append('grade', state.grade);
   fd.append('track', state.system);
@@ -276,6 +339,14 @@ $('#btn-solve').addEventListener('click', async () => {
     hideLoader();
     renderAnswer(data);
     go('answer');
+    pushHistory({
+      ts: Date.now(),
+      when: new Date().toLocaleString('ar-EG', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}),
+      grade: state.grade, system: state.system, subject: state.subject,
+      q: state.text || '',
+      thumb: state.imageThumb || null,
+      answer: data
+    });
   }catch(err){
     hideLoader();
     showError(err.message || 'حصلت مشكلة. جرّب تاني.');
@@ -283,6 +354,80 @@ $('#btn-solve').addEventListener('click', async () => {
     state.busy = false;
     syncSolve();
   }
+});
+
+/* ---------------- سجل أسئلتي ---------------- */
+function loadHistory(){
+  try{
+    const raw = localStorage.getItem(HISTORY_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+function saveHistory(){
+  try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); }catch(e){
+    // لو الذاكرة اتملّت، نشيل الصور المصغّرة ونحاول تاني
+    try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(history.map(h => ({...h, thumb:null})))); }catch(e2){}
+  }
+}
+let history = loadHistory();
+
+function pushHistory(entry){
+  history = [entry, ...history].slice(0, HISTORY_MAX);
+  saveHistory();
+  renderHistory();
+}
+
+function subjectLabel(rec){
+  const list = SUBJECTS[rec.system] || SUBJECTS.ar;
+  const m = list.find(x => x.id === rec.subject);
+  return m ? m.name : (rec.subject || '');
+}
+
+function renderHistory(){
+  const wrap = $('#history-list');
+  if(!wrap) return;
+  if(!history.length){
+    wrap.innerHTML = `<div class="empty">
+      <div class="empty__art">📚</div>
+      <p class="empty__title">لسه مفيش أسئلة محفوظة</p>
+      <p class="empty__sub">أول سؤال تشرحه هيتسجل هنا تلقائيًا، وتقدر ترجعله في أي وقت من غير نت.</p>
+    </div>`;
+    $('#history-count').textContent = '٠';
+    return;
+  }
+  $('#history-count').textContent = String(history.length);
+  wrap.innerHTML = history.map((h, i) => `
+    <button class="hitem" data-idx="${i}">
+      <span class="hitem__top">
+        <span class="hitem__sub">${subjectLabel(h)} · ${GRADE_NAME[h.grade] || ''}</span>
+        <span class="hitem__when">${h.when || ''}</span>
+      </span>
+      <span class="hitem__q">${(h.q || 'سؤال مصوّر').slice(0, 120)}</span>
+      <span class="hitem__foot">
+        ${h.thumb ? `<img class="hitem__thumb" src="${h.thumb}" alt="">` : ''}
+        <span class="hitem__open">افتح الإجابة ←</span>
+      </span>
+    </button>`).join('');
+}
+
+$('#history-list') && $('#history-list').addEventListener('click', e => {
+  const b = e.target.closest('.hitem');
+  if(!b) return;
+  const rec = history[Number(b.dataset.idx)];
+  if(!rec) return;
+  state.grade = rec.grade; state.system = rec.system; state.subject = rec.subject;
+  state.text = rec.q || '';
+  state.image = rec.thumb || null;
+  renderAnswer(rec.answer || {});
+  go('answer');
+});
+
+$('#open-history').addEventListener('click', () => { renderHistory(); go('history'); });
+$('#back-from-history').addEventListener('click', () => go(state.answer ? 'answer' : 'setup'));
+$('#clear-history').addEventListener('click', () => {
+  if(!history.length) return;
+  history = []; saveHistory(); renderHistory();
 });
 
 /* ---------------- عرض الإجابة ---------------- */
@@ -426,11 +571,19 @@ $('#btn-new').addEventListener('click', () => {
 })();
 
 /* ---------------- تصحية المحرك (الخطة المجانية بتنام) ---------------- */
-function warmUp(){
-  try{ fetch(API_BASE + '/api/health', {cache:'no-store'}).catch(()=>{}); }catch(e){}
+let warmedAt = 0;
+function warmUp(force){
+  const now = Date.now();
+  if(!force && now - warmedAt < 20000) return;
+  warmedAt = now;
+  try{ fetch(API_BASE + '/health', {cache:'no-store'}).catch(()=>{}); }catch(e){}
 }
-document.addEventListener('DOMContentLoaded', () => setTimeout(warmUp, 400));
-$('#to-question').addEventListener('click', warmUp);
+document.addEventListener('DOMContentLoaded', () => setTimeout(() => warmUp(true), 300));
+$('#to-question').addEventListener('click', () => warmUp(true));
+
+/* ---------------- إصدار الواجهة ---------------- */
+const vEl = $('#app-version');
+if(vEl) vEl.textContent = 'الإصدار ' + APP_VERSION;
 
 /* ---------------- PWA ---------------- */
 if('serviceWorker' in navigator){
