@@ -477,3 +477,9 @@ h1,h2,h3,p{margin:0}
   padding:7px 12px;box-shadow:var(--shadow-sm);
 }
 .example:active{transform:scale(.97)}
+
+/* اتجاه تلقائي للنصوص المختلطة (عربي / إنجليزي) */
+.card__body,.steps li,.uline li,.asked__text,.final__value,
+.hint-text,.answer-text,.example,.subject__name,.subject__sub{
+  unicode-bidi: plaintext;
+}
